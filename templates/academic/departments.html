@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Departments</h1>
+    <a href="{{ url_for('academic.add_department') }}" class="btn btn-primary">Add Department</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Academic Year</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dept in departments %}
+            <tr>
+                <td>{{ dept.name }}</td>
+                <td>{{ dept.code or 'N/A' }}</td>
+                <td>{{ dept.academic_year.year_name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

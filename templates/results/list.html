@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Results - {{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Results - {{ exam.name }}</h1>
+    <a href="{{ url_for('exams.list_exams') }}" class="btn btn-secondary">Back</a>
+    {% if session.role in ['Teacher', 'HOD', 'Principal'] %}
+    <a href="{{ url_for('results.evaluate_exam', exam_id=exam.id) }}" class="btn btn-primary">Evaluate Exam</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Total Marks</th>
+                <th>Obtained</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.student.full_name }}</td>
+                <td>{{ result.total_marks }}</td>
+                <td>{{ result.obtained_marks }}</td>
+                <td>{{ "%.2f"|format(result.percentage) }}%</td>
+                <td>{{ result.grade }}</td>
+                <td>
+                    <span class="badge {% if result.is_passed %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if result.is_passed %}Pass{% else %}Fail{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-info">{{ result.status }}</span>
+                </td>
+                <td>
+                    {% if session.role == 'Teacher' and not result.approved_by_teacher %}
+                    <a href="{{ url_for('results.approve_by_teacher', id=result.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    {% endif %}
+                    {% if session.role == 'HOD' and result.approved_by_teacher and not result.approved_by_hod %}
+                    <a href="{{ url_for('results.approve_by_hod', id=result.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    {% endif %}
+                    {% if session.role == 'Principal' and result.approved_by_hod and not result.approved_by_principal %}
+                    <a href="{{ url_for('results.approve_by_principal', id=result.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

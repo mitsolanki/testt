@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Notifications</h1>
+    <div class="btn-group">
+        <button class="btn btn-secondary" onclick="markAllAsRead()">
+            <i class="fas fa-check-double"></i> Mark All as Read
+        </button>
+        <button class="btn btn-outline-secondary" onclick="refreshNotifications()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<div class="content-section">
+    {% if notifications %}
+        <div class="stats-grid">
+            {% set high_count = notifications | selectattr('priority', 'equalto', 'high') | list | length %}
+            {% set medium_count = notifications | selectattr('priority', 'equalto', 'medium') | list | length %}
+            {% set low_count = notifications | selectattr('priority', 'equalto', 'low') | list | length %}
+            
+            {% if high_count > 0 %}
+            <div class="stat-card">
+                <div class="stat-value">{{ high_count }}</div>
+                <div class="stat-label">High Priority</div>
+                <div style="color: var(--color-danger); font-size: 2rem; margin-top: 0.5rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if medium_count > 0 %}
+            <div class="stat-card">
+                <div class="stat-value">{{ medium_count }}</div>
+                <div class="stat-label">Medium Priority</div>
+                <div style="color: var(--color-warning); font-size: 2rem; margin-top: 0.5rem;">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if low_count > 0 %}
+            <div class="stat-card">
+                <div class="stat-value">{{ low_count }}</div>
+                <div class="stat-label">Low Priority</div>
+                <div style="color: var(--color-info); font-size: 2rem; margin-top: 0.5rem;">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>All Notifications</h3>
+                <span class="badge badge-info">{{ notifications | length }} Total</span>
+            </div>
+            <div class="card-body">
+                {% for notification in notifications %}
+                <div class="notification-item" data-priority="{{ notification.priority }}">
+                    <div class="notification-header">
+                        <div class="notification-title">
+                            {% if notification.priority == 'high' %}
+                                <i class="fas fa-exclamation-triangle" style="color: var(--color-danger);"></i>
+                            {% elif notification.priority == 'medium' %}
+                                <i class="fas fa-info-circle" style="color: var(--color-warning);"></i>
+                            {% else %}
+                                <i class="fas fa-bell" style="color: var(--color-info);"></i>
+                            {% endif %}
+                            {{ notification.title }}
+                        </div>
+                        <div class="notification-meta">
+                            <span class="badge badge-{{ notification.priority == 'high' and 'danger' or notification.priority == 'medium' and 'warning' or 'info' }}">
+                                {{ notification.priority | title }}
+                            </span>
+                            <span class="notification-time">
+                                {{ notification.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="notification-content">
+                        <p>{{ notification.message }}</p>
+                        {% if notification.action_url %}
+                        <a href="{{ notification.action_url }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-arrow-right"></i> View Details
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center" style="padding: 3rem;">
+                <div style="font-size: 4rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+                <h3 style="color: var(--text-secondary); margin-bottom: 1rem;">No Notifications</h3>
+                <p style="color: var(--text-muted);">You're all caught up! No new notifications at this time.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.notification-item {
+    border-left: 4px solid var(--border-light);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-md);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    transition: all var(--transition-normal);
+}
+
+.notification-item:hover {
+    border-left-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+    transform: translateX(4px);
+}
+
+.notification-item[data-priority="high"] {
+    border-left-color: var(--color-danger);
+}
+
+.notification-item[data-priority="medium"] {
+    border-left-color: var(--color-warning);
+}
+
+.notification-item[data-priority="low"] {
+    border-left-color: var(--color-info);
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-sm);
+}
+
+.notification-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.notification-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+}
+
+.notification-time {
+    color: var(--text-muted);
+}
+
+.notification-content p {
+    margin-bottom: var(--space-md);
+    color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+    .notification-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+    
+    .notification-meta {
+        align-self: flex-end;
+    }
+}
+</style>
+
+<script>
+function markAllAsRead() {
+    if (window.app) {
+        window.app.showNotification('All notifications marked as read', 'success');
+    }
+}
+
+function refreshNotifications() {
+    location.reload();
+}
+
+// Auto-refresh notifications every 30 seconds
+setTimeout(() => {
+    refreshNotifications();
+}, 30000);
+</script>
+{% endblock %}

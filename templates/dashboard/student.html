@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Student Dashboard</h1>
+        <p class="text-muted">My Exams & Results</p>
+    </div>
+    <div class="header-actions">
+        <span class="badge badge-success">Student</span>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 1.5rem;">Upcoming Exams</h2>
+{% if upcoming_exams %}
+<div class="stats-grid">
+    {% for exam in upcoming_exams %}
+    <div class="stat-card" style="border-left: 5px solid var(--primary);">
+        <h3 style="color: var(--text-main); margin-bottom: 0.5rem;">{{ exam.name }}</h3>
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem; color: var(--text-muted); font-size: 0.875rem;">
+            <span>📅 {{ exam.exam_date }}</span>
+            <span>⏰ {{ exam.exam_time }}</span>
+            <span>⏱️ {{ exam.duration_minutes }} mins</span>
+        </div>
+        <a href="#" class="btn btn-primary" style="width: 100%;">Start Exam</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    No upcoming exams scheduled at the moment.
+</div>
+{% endif %}
+
+<h2 style="margin-top: 3rem; margin-bottom: 1.5rem;">Recent Results</h2>
+{% if recent_results %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Exam</th>
+                <th>Date</th>
+                <th>Score</th>
+                <th>Grade</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in recent_results %}
+            <tr>
+                <td>{{ result.exam.name }}</td>
+                <td>{{ result.created_at.strftime('%Y-%m-%d') }}</td>
+                <td style="font-weight: bold; color: var(--primary);">{{ result.percentage }}%</td>
+                <td><span class="badge badge-{% if result.is_passed %}success{% else %}danger{% endif %}">{{
+                        result.grade }}</span></td>
+                <td><span class="badge badge-success">Released</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No results available yet.
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Allocations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Teacher Allocations</h1>
+    <a href="{{ url_for('subjects.allocate_teacher') }}" class="btn btn-primary">Allocate Teacher</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Teacher</th>
+                <th>Allocated Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for allocation in allocations %}
+            <tr>
+                <td>{{ allocation.subject.name }}</td>
+                <td>{{ allocation.teacher.full_name }}</td>
+                <td>{{ allocation.created_at.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

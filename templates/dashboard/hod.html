@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}HOD Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Dashboard</h1>
+        <p class="text-muted">{% if department %}{{ department.name }}{% else %}Department Overview{% endif %}</p>
+    </div>
+    <div class="header-actions">
+        <span class="badge badge-success">Head of Department</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ dept_exams_count }}</div>
+        <div class="stat-label">Department Exams</div>
+    </div>
+    <div class="stat-card"
+        style="border-color: {% if pending_approvals > 0 %}var(--danger){% else %}var(--border-light){% endif %}">
+        <div class="stat-value"
+            style="color: {% if pending_approvals > 0 %}var(--danger){% else %}var(--success){% endif %}">{{
+            pending_approvals }}</div>
+        <div class="stat-label">Pending Approvals</div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 1.5rem;">Department Management</h2>
+<div class="stats-grid">
+    <a href="{{ url_for('exams.list_exams') }}" class="stat-card"
+        style="text-decoration: none; border-left: 5px solid var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Verify Question Papers</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Review exam papers submitted by teachers.</p>
+        {% if pending_exam_approvals > 0 %}
+        <span class="badge badge-danger" style="margin-top: 0.5rem;">{{ pending_exam_approvals }} Pending</span>
+        {% endif %}
+    </a>
+    <a href="{{ url_for('results.pending_hod_approval') }}" class="stat-card" style="text-decoration: none; border-left: 5px solid var(--info);">
+        <h3 style="color: var(--info); margin-bottom: 0.5rem;">Approve Results</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Verify evaluation results before Principal approval.
+        </p>
+        {% if pending_approvals > 0 %}
+        <span class="badge badge-danger" style="margin-top: 0.5rem;">{{ pending_approvals }} Pending</span>
+        {% endif %}
+    </a>
+    <a href="{{ url_for('users.department_teachers') }}" class="stat-card" style="text-decoration: none; border-left: 5px solid var(--secondary);">
+        <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Teachers</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Manage department faculty.</p>
+    </a>
+</div>
+{% endblock %}

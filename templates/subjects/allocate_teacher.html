@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Allocate Teacher{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Allocate Teacher to Subject</h1>
+    <a href="{{ url_for('subjects.list_allocations') }}" class="btn btn-secondary">View Allocations</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" for="subject_id">Subject *</label>
+            <select class="form-select" id="subject_id" name="subject_id" required>
+                <option value="">Select Subject</option>
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}">{{ subject.name }} - {{ subject.semester.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="teacher_id">Teacher *</label>
+            <select class="form-select" id="teacher_id" name="teacher_id" required>
+                <option value="">Select Teacher</option>
+                {% for teacher in teachers %}
+                <option value="{{ teacher.id }}">{{ teacher.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Allocate Teacher</button>
+        <a href="{{ url_for('subjects.list_subjects') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

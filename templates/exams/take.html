@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Take Exam - {{ exam.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exam-timer {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: #ef4444;
+        color: white;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        font-weight: bold;
+        font-size: 1.25rem;
+        z-index: 100;
+    }
+    .question-card {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .question-number {
+        font-weight: bold;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    .option-group {
+        margin: 0.5rem 0;
+    }
+    .option-group label {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.25rem;
+        cursor: pointer;
+        margin-bottom: 0.5rem;
+    }
+    .option-group label:hover {
+        background-color: var(--light-bg);
+    }
+    .option-group input[type="radio"],
+    .option-group input[type="checkbox"] {
+        margin-right: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="exam-timer" id="timer">Time Remaining: <span id="time-display"></span></div>
+
+<div class="page-header">
+    <h1 class="page-title">{{ exam.name }}</h1>
+</div>
+
+<div class="card">
+    <p><strong>Subject:</strong> {{ exam.subject.name }}</p>
+    <p><strong>Total Marks:</strong> {{ exam.total_marks }}</p>
+    <p><strong>Duration:</strong> {{ exam.duration_minutes }} minutes</p>
+</div>
+
+<form id="exam-form" method="POST">
+    <input type="hidden" name="submit_exam" id="submit_exam" value="false">
+    {% for question in questions %}
+    <div class="question-card">
+        <div class="question-number">Question {{ loop.index }} ({{ question.marks }} marks)</div>
+        <div style="margin-bottom: 1rem;">{{ question.question_text }}</div>
+        
+        {% if question.question_type == 'MCQ' %}
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="A" {% if existing_responses.get(question.id) == 'A' %}checked{% endif %}>
+                    A) {{ question.option_a }}
+                </label>
+            </div>
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="B" {% if existing_responses.get(question.id) == 'B' %}checked{% endif %}>
+                    B) {{ question.option_b }}
+                </label>
+            </div>
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="C" {% if existing_responses.get(question.id) == 'C' %}checked{% endif %}>
+                    C) {{ question.option_c }}
+                </label>
+            </div>
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="D" {% if existing_responses.get(question.id) == 'D' %}checked{% endif %}>
+                    D) {{ question.option_d }}
+                </label>
+            </div>
+        {% elif question.question_type == 'TrueFalse' %}
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="True" {% if existing_responses.get(question.id) == 'True' %}checked{% endif %}>
+                    True
+                </label>
+            </div>
+            <div class="option-group">
+                <label>
+                    <input type="radio" name="question_{{ question.id }}" value="False" {% if existing_responses.get(question.id) == 'False' %}checked{% endif %}>
+                    False
+                </label>
+            </div>
+        {% else %}
+            <textarea name="question_{{ question.id }}" class="form-control" rows="{% if question.question_type == 'ShortAnswer' %}3{% else %}6{% endif %}" placeholder="Enter your answer here...">{{ existing_responses.get(question.id, '') }}</textarea>
+        {% endif %}
+    </div>
+    {% endfor %}
+    
+    <div style="text-align: center; margin: 2rem 0;">
+        <button type="button" id="save-btn" class="btn btn-secondary">Save Answers</button>
+        <button type="button" id="submit-btn" class="btn btn-primary">Submit Exam</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const durationMinutes = {{ exam.duration_minutes }};
+    let timeRemaining = durationMinutes * 60; // in seconds
+    const examId = {{ exam.id }};
+    
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        document.getElementById('time-display').textContent = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeRemaining <= 0) {
+            document.getElementById('submit_exam').value = 'true';
+            document.getElementById('exam-form').submit();
+            return;
+        }
+        
+        timeRemaining--;
+    }
+    
+    setInterval(updateTimer, 1000);
+    updateTimer();
+    
+    // Auto-save answers
+    document.querySelectorAll('input[type="radio"], textarea').forEach(element => {
+        element.addEventListener('change', function() {
+            const questionId = this.name.replace('question_', '');
+            const answer = this.type === 'radio' ? this.value : this.value;
+            
+            fetch('{{ url_for("exams.save_answer") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    exam_id: examId,
+                    question_id: questionId,
+                    answer: answer
+                })
+            });
+        });
+    });
+    
+    document.getElementById('save-btn').addEventListener('click', function() {
+        document.getElementById('exam-form').submit();
+    });
+    
+    document.getElementById('submit-btn').addEventListener('click', function() {
+        if (confirm('Are you sure you want to submit the exam? You cannot change your answers after submission.')) {
+            document.getElementById('submit_exam').value = 'true';
+            document.getElementById('exam-form').submit();
+        }
+    });
+</script>
+{% endblock %}

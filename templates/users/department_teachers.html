@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Department Teachers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Teachers</h1>
+        <p class="text-muted">{% if department %}{{ department.name }}{% else %}Department Overview{% endif %}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('dashboard.hod_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+{% if teachers %}
+<div class="stats-grid">
+    {% for teacher in teachers %}
+    <div class="card" style="margin-bottom: 1rem;">
+        <div class="card-header">
+            <h3>{{ teacher.full_name }}</h3>
+            <p class="text-muted">{{ teacher.email }}</p>
+        </div>
+        <div class="card-body">
+            <div>
+                <strong>Username:</strong> {{ teacher.username }}<br>
+                <strong>Status:</strong> 
+                <span class="badge {% if teacher.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                    {% if teacher.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+            {% if teacher.id in teacher_subjects %}
+            <div style="margin-top: 1rem;">
+                <strong>Subject Allocations:</strong>
+                <ul style="margin-top: 0.5rem;">
+                    {% for subject in teacher_subjects[teacher.id] %}
+                    <li>{{ subject.name }} ({{ subject.code }})</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+            <div style="margin-top: 1rem;">
+                <p class="text-muted">No subject allocations yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <p>No teachers found in this department.</p>
+    <a href="{{ url_for('dashboard.hod_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Add Academic Year{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Add Academic Year</h1>
+    <a href="{{ url_for('academic.list_years') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" for="university_id">University *</label>
+            <select class="form-select" id="university_id" name="university_id" required>
+                <option value="">Select University</option>
+                {% for university in universities %}
+                <option value="{{ university.id }}">{{ university.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="year_name">Year Name *</label>
+            <input type="text" class="form-control" id="year_name" name="year_name" placeholder="e.g., 2024-2025" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="start_date">Start Date *</label>
+            <input type="date" class="form-control" id="start_date" name="start_date" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="end_date">End Date *</label>
+            <input type="date" class="form-control" id="end_date" name="end_date" required>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="is_current" id="is_current"> Set as Current Year
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Academic Year</button>
+        <a href="{{ url_for('academic.list_years') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

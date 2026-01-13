@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Principal Dashboard | {{ university.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Principal Dashboard</h1>
+        <p class="text-muted">{{ university.name }}</p>
+    </div>
+    <div class="header-actions">
+        <span class="badge badge-primary">Principal</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_exams }}</div>
+        <div class="stat-label">Total Exams</div>
+    </div>
+    <div class="stat-card"
+        style="border-color: {% if pending_approvals > 0 %}var(--danger){% else %}var(--border-light){% endif %}">
+        <div class="stat-value"
+            style="color: {% if pending_approvals > 0 %}var(--danger){% else %}var(--success){% endif %}">{{
+            pending_approvals }}</div>
+        <div class="stat-label">Pending Approvals</div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <a href="#" class="stat-card" style="text-decoration: none; border-left: 5px solid var(--info);">
+        <h3 style="color: var(--info); margin-bottom: 0.5rem;">Result Approval</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Review and approve final exam results.</p>
+    </a>
+    <a href="#" class="stat-card" style="text-decoration: none; border-left: 5px solid var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 0.5rem;">View Reports</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Access university-wide academic reports.</p>
+    </a>
+</div>
+{% endblock %}

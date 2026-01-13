@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Exams{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Exams</h1>
+    {% if session.role in ['Admin', 'Teacher'] %}
+    <a href="{{ url_for('exams.create_exam') }}" class="btn btn-primary">Create Exam</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Exam Name</th>
+                <th>Subject</th>
+                <th>Date & Time</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exam in exams %}
+            <tr>
+                <td>{{ exam.name }}</td>
+                <td>{{ exam.subject.name }}</td>
+                <td>{{ exam.exam_date }} {{ exam.exam_time }}</td>
+                <td>{{ exam.duration_minutes }} minutes</td>
+                <td>
+                    <span class="badge {% if exam.is_published %}badge-success{% else %}badge-warning{% endif %}">
+                        {% if exam.is_published %}{{ exam.get_status() }}{% else %}Draft{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('exams.view_exam', id=exam.id) }}" class="btn btn-sm btn-primary">View</a>
+
+                    {% if session.role == 'Student' and exam.is_published %}
+                    {% if exam.get_status() == 'Ongoing' or exam.get_status() == 'Upcoming' %}
+                    <a href="{{ url_for('exams.take_exam', id=exam.id) }}" class="btn btn-sm btn-success">Start Exam</a>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if (session.role == 'HOD' or session.role == 'Admin' or session.role == 'Developer') and not
+                    exam.approved_by_hod %}
+                    <a href="{{ url_for('exams.approve_exam', id=exam.id) }}" class="btn btn-sm btn-success">Approve</a>
+                    {% endif %}
+
+                    {% if session.role in ['Admin', 'Teacher', 'Developer'] %}
+                    {% if not exam.is_published %}
+                    <a href="{{ url_for('questions.add_question', exam_id=exam.id) }}"
+                        class="btn btn-sm btn-secondary">Add Questions</a>
+
+                    {% if exam.approved_by_hod or session.role == 'Admin' %}
+                    <a href="{{ url_for('exams.publish_exam', id=exam.id) }}" class="btn btn-sm btn-success">Publish</a>
+                    {% else %}
+                    <span class="badge badge-warning" title="Waiting for HOD Approval">Pending Approval</span>
+                    {% endif %}
+
+                    {% else %}
+                    <a href="{{ url_for('exams.unpublish_exam', id=exam.id) }}"
+                        class="btn btn-sm btn-danger">Unpublish</a>
+                    {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

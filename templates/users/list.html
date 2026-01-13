@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Manage Users</h1>
+    <a href="{{ url_for('users.add_user') }}" class="btn btn-primary">Add User</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>University</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.full_name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role.name }}</td>
+                <td>{{ user.university.name if user.university else 'N/A' }}</td>
+                <td>
+                    <span class="badge {% if user.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('users.edit_user', id=user.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                    <a href="{{ url_for('users.toggle_status', id=user.id) }}" class="btn btn-sm {% if user.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                        {% if user.is_active %}Disable{% else %}Enable{% endif %}
+                    </a>
+                    <a href="{{ url_for('users.reset_password', id=user.id) }}" class="btn btn-sm btn-primary">Reset Password</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

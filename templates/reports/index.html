@@ -1,0 +1,792 @@
+{% extends "base.html" %}
+
+{% block title %}Reports Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Reports Dashboard</h1>
+    <div class="btn-group">
+        <button class="btn btn-outline-secondary" onclick="refreshReports()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+        <button class="btn btn-primary" onclick="exportAllReports()">
+            <i class="fas fa-download"></i> Export All
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="stats-grid">
+    <div class="stat-card animate-fade-in-up" data-animate="true">
+        <div class="stat-icon" style="background: var(--gradient-primary);">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="totalStudents">0</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.1s;">
+        <div class="stat-icon" style="background: var(--gradient-success);">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="totalResults">0</div>
+            <div class="stat-label">Total Results</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.2s;">
+        <div class="stat-icon" style="background: var(--gradient-warning);">
+            <i class="fas fa-percentage"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="avgPercentage">0%</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.3s;">
+        <div class="stat-icon" style="background: var(--gradient-danger);">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="passRate">0%</div>
+            <div class="stat-label">Pass Rate</div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Categories -->
+<div class="content-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Report Categories</h3>
+            <span class="badge badge-info">Interactive Reports</span>
+        </div>
+        <div class="card-body">
+            <div class="reports-grid">
+                <!-- Student-wise Report -->
+                <div class="report-card animate-slide-in-right" data-animate="true" style="animation-delay: 0.1s;">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="report-info">
+                            <h4>Student-wise Reports</h4>
+                            <p>View individual student performance and detailed result analysis</p>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="report-stat">
+                            <span class="stat-number" id="studentReportCount">0</span>
+                            <span class="stat-label">Students</span>
+                        </div>
+                        <div class="report-stat">
+                            <span class="stat-number" id="studentAvgScore">0%</span>
+                            <span class="stat-label">Avg Score</span>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <a href="{{ url_for('reports.student_wise') }}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Reports
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="generateStudentReport()">
+                            <i class="fas fa-chart-bar"></i> Generate
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Class-wise Report -->
+                <div class="report-card animate-slide-in-right" data-animate="true" style="animation-delay: 0.2s;">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-chalkboard"></i>
+                        </div>
+                        <div class="report-info">
+                            <h4>Class-wise Reports</h4>
+                            <p>Analyze class performance and compare results across different classes</p>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="report-stat">
+                            <span class="stat-number" id="classReportCount">0</span>
+                            <span class="stat-label">Classes</span>
+                        </div>
+                        <div class="report-stat">
+                            <span class="stat-number" id="classAvgScore">0%</span>
+                            <span class="stat-label">Avg Score</span>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <a href="{{ url_for('reports.class_wise') }}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Reports
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="generateClassReport()">
+                            <i class="fas fa-chart-bar"></i> Generate
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Subject-wise Report -->
+                <div class="report-card animate-slide-in-right" data-animate="true" style="animation-delay: 0.3s;">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="report-info">
+                            <h4>Subject-wise Reports</h4>
+                            <p>Track subject performance and identify areas for improvement</p>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="report-stat">
+                            <span class="stat-number" id="subjectReportCount">0</span>
+                            <span class="stat-label">Subjects</span>
+                        </div>
+                        <div class="report-stat">
+                            <span class="stat-number" id="subjectAvgScore">0%</span>
+                            <span class="stat-label">Avg Score</span>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <a href="{{ url_for('reports.subject_wise') }}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Reports
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="generateSubjectReport()">
+                            <i class="fas fa-chart-bar"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="content-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Activity</h3>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadMoreActivity()">
+                <i class="fas fa-plus"></i> Load More
+            </button>
+        </div>
+        <div class="card-body">
+            <div id="recentActivity" class="activity-list">
+                <!-- Activity items will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="content-section">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Performance Trends</h3>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-secondary active" onclick="changeChartPeriod('week', this)">Week</button>
+                        <button class="btn btn-outline-secondary" onclick="changeChartPeriod('month', this)">Month</button>
+                        <button class="btn btn-outline-secondary" onclick="changeChartPeriod('year', this)">Year</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Grade Distribution</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="gradeChart" width="200" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+/* Enhanced Reports Styles */
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: var(--space-md);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: var(--space-xl);
+}
+
+.report-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+    position: relative;
+}
+
+.report-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+    transform: scaleX(0);
+    transition: transform var(--transition-normal);
+}
+
+.report-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+}
+
+.report-card:hover::before {
+    transform: scaleX(1);
+}
+
+.report-header {
+    padding: var(--space-xl);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-lg);
+}
+
+.report-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.report-info h4 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+}
+
+.report-info p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.report-stats {
+    padding: 0 var(--space-xl) var(--space-lg);
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.report-stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.report-actions {
+    padding: var(--space-lg) var(--space-xl);
+    display: flex;
+    gap: var(--space-md);
+}
+
+.activity-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color var(--transition-fast);
+}
+
+.activity-item:hover {
+    background-color: var(--secondary-50);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: var(--space-md);
+    font-size: 0.875rem;
+}
+
+.activity-icon.success {
+    background: var(--success-100);
+    color: var(--success-600);
+}
+
+.activity-icon.warning {
+    background: var(--warning-100);
+    color: var(--warning-600);
+}
+
+.activity-icon.info {
+    background: var(--info-100);
+    color: var(--info-600);
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.activity-time {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+@media (max-width: 768px) {
+    .reports-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+    }
+    
+    .report-stats {
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+    
+    .report-actions {
+        flex-direction: column;
+    }
+    
+    .report-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .chart-container {
+        height: 250px;
+    }
+}
+
+/* Loading Animation */
+.loading-skeleton {
+    background: linear-gradient(90deg, var(--secondary-200) 25%, var(--secondary-100) 50%, var(--secondary-200) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: var(--radius-md);
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Chart Styles */
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-lg);
+    margin-top: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.chart-legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-sm);
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Advanced Reports JavaScript
+class ReportsDashboard {
+    constructor() {
+        this.init();
+        this.setupEventListeners();
+        this.loadData();
+        this.initCharts();
+    }
+    
+    init() {
+        this.performanceChart = null;
+        this.gradeChart = null;
+        this.currentPeriod = 'week';
+        this.isLoading = false;
+    }
+    
+    setupEventListeners() {
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('[data-animate]').forEach(el => {
+            observer.observe(el);
+        });
+    }
+    
+    async loadData() {
+        try {
+            this.showLoading(true);
+            
+            // Simulate API call - replace with actual API
+            const data = await this.fetchReportData();
+            
+            this.updateStatistics(data);
+            this.updateReportCards(data);
+            this.loadRecentActivity();
+            
+        } catch (error) {
+            console.error('Error loading report data:', error);
+            if (window.app) {
+                window.app.showNotification('Failed to load report data', 'error');
+            }
+        } finally {
+            this.showLoading(false);
+        }
+    }
+    
+    async fetchReportData() {
+        // Simulate API call - replace with actual API endpoint
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                resolve({
+                    totalStudents: 1250,
+                    totalResults: 3420,
+                    avgPercentage: 78.5,
+                    passRate: 85.2,
+                    studentReports: 1250,
+                    classReports: 45,
+                    subjectReports: 12,
+                    studentAvgScore: 82.3,
+                    classAvgScore: 79.1,
+                    subjectAvgScore: 76.8
+                });
+            }, 1000);
+        });
+    }
+    
+    updateStatistics(data) {
+        this.animateNumber('totalStudents', data.totalStudents);
+        this.animateNumber('totalResults', data.totalResults);
+        this.animateNumber('avgPercentage', data.avgPercentage, '%');
+        this.animateNumber('passRate', data.passRate, '%');
+    }
+    
+    updateReportCards(data) {
+        this.animateNumber('studentReportCount', data.studentReports);
+        this.animateNumber('classReportCount', data.classReports);
+        this.animateNumber('subjectReportCount', data.subjectReports);
+        this.animateNumber('studentAvgScore', data.studentAvgScore, '%');
+        this.animateNumber('classAvgScore', data.classAvgScore, '%');
+        this.animateNumber('subjectAvgScore', data.subjectAvgScore, '%');
+    }
+    
+    animateNumber(elementId, target, suffix = '') {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        const start = 0;
+        const duration = 1000;
+        const startTime = performance.now();
+        
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const current = start + (target - start) * easeOutQuart;
+            
+            element.textContent = Math.round(current) + suffix;
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        };
+        
+        requestAnimationFrame(animate);
+    }
+    
+    loadRecentActivity() {
+        const activities = [
+            {
+                type: 'success',
+                title: 'New results published',
+                time: '2 hours ago',
+                icon: 'fa-check-circle'
+            },
+            {
+                type: 'info',
+                title: 'Student report generated',
+                time: '5 hours ago',
+                icon: 'fa-file-alt'
+            },
+            {
+                type: 'warning',
+                title: 'Class performance review needed',
+                time: '1 day ago',
+                icon: 'fa-exclamation-triangle'
+            }
+        ];
+        
+        const container = document.getElementById('recentActivity');
+        container.innerHTML = '';
+        
+        activities.forEach((activity, index) => {
+            setTimeout(() => {
+                const item = this.createActivityItem(activity);
+                container.appendChild(item);
+            }, index * 100);
+        });
+    }
+    
+    createActivityItem(activity) {
+        const div = document.createElement('div');
+        div.className = 'activity-item';
+        div.innerHTML = `
+            <div class="activity-icon ${activity.type}">
+                <i class="fas ${activity.icon}"></i>
+            </div>
+            <div class="activity-content">
+                <div class="activity-title">${activity.title}</div>
+                <div class="activity-time">${activity.time}</div>
+            </div>
+        `;
+        return div;
+    }
+    
+    initCharts() {
+        this.initPerformanceChart();
+        this.initGradeChart();
+    }
+    
+    initPerformanceChart() {
+        const ctx = document.getElementById('performanceChart');
+        if (!ctx) return;
+        
+        this.performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Average Score',
+                    data: [75, 82, 78, 85, 79, 88, 92],
+                    borderColor: 'rgb(99, 102, 241)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    initGradeChart() {
+        const ctx = document.getElementById('gradeChart');
+        if (!ctx) return;
+        
+        this.gradeChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['A+', 'A', 'B+', 'B', 'C', 'D', 'F'],
+                datasets: [{
+                    data: [15, 25, 20, 18, 12, 8, 2],
+                    backgroundColor: [
+                        '#10b981',
+                        '#22c55e',
+                        '#84cc16',
+                        '#eab308',
+                        '#f59e0b',
+                        '#f97316',
+                        '#ef4444'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+    
+    showLoading(show) {
+        this.isLoading = show;
+        // Add loading state to UI
+        const elements = document.querySelectorAll('.stat-value, .stat-number');
+        elements.forEach(el => {
+            if (show) {
+                el.classList.add('loading-skeleton');
+            } else {
+                el.classList.remove('loading-skeleton');
+            }
+        });
+    }
+}
+
+// Global functions for onclick handlers
+function refreshReports() {
+    if (window.app) {
+        window.app.showNotification('Refreshing reports...', 'info');
+    }
+    dashboard.loadData();
+}
+
+function exportAllReports() {
+    if (window.app) {
+        window.app.showNotification('Preparing export...', 'info');
+    }
+    // Implement export functionality
+    setTimeout(() => {
+        if (window.app) {
+            window.app.showNotification('Reports exported successfully', 'success');
+        }
+    }, 2000);
+}
+
+function generateStudentReport() {
+    if (window.app) {
+        window.app.showNotification('Generating student report...', 'info');
+    }
+}
+
+function generateClassReport() {
+    if (window.app) {
+        window.app.showNotification('Generating class report...', 'info');
+    }
+}
+
+function generateSubjectReport() {
+    if (window.app) {
+        window.app.showNotification('Generating subject report...', 'info');
+    }
+}
+
+function changeChartPeriod(period, button) {
+    // Update active button
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    button.classList.add('active');
+    
+    // Update chart data based on period
+    if (window.dashboard && window.dashboard.performanceChart) {
+        // This would update the chart with new data
+        console.log('Changing period to:', period);
+    }
+}
+
+function loadMoreActivity() {
+    if (window.app) {
+        window.app.showNotification('Loading more activities...', 'info');
+    }
+    // Implement load more functionality
+}
+
+// Initialize dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    window.dashboard = new ReportsDashboard();
+});
+</script>

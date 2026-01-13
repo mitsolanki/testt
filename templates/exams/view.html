@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}View Exam{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ exam.name }}</h1>
+    <a href="{{ url_for('exams.list_exams') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Exam Details</div>
+    <p><strong>Subject:</strong> {{ exam.subject.name }}</p>
+    <p><strong>Course:</strong> {{ exam.course.name }}</p>
+    <p><strong>Semester:</strong> {{ exam.semester.name }}</p>
+    <p><strong>Class:</strong> {{ exam.class.name }}</p>
+    <p><strong>Type:</strong> {{ exam.exam_type }}</p>
+    <p><strong>Total Marks:</strong> {{ exam.total_marks }}</p>
+    <p><strong>Duration:</strong> {{ exam.duration_minutes }} minutes</p>
+    <p><strong>Date & Time:</strong> {{ exam.exam_date }} {{ exam.exam_time }}</p>
+    <p><strong>Status:</strong> 
+        <span class="badge {% if exam.is_published %}badge-success{% else %}badge-warning{% endif %}">
+            {% if exam.is_published %}{{ exam.get_status() }}{% else %}Draft{% endif %}
+        </span>
+    </p>
+    <p><strong>Questions:</strong> {{ exam.questions|length }}</p>
+</div>
+
+{% if session.role in ['Admin', 'Teacher'] %}
+<div class="card">
+    <div class="card-header">Actions</div>
+    <a href="{{ url_for('questions.list_questions', exam_id=exam.id) }}" class="btn btn-primary">View Questions</a>
+    <a href="{{ url_for('questions.add_question', exam_id=exam.id) }}" class="btn btn-success">Add Question</a>
+    {% if not exam.is_published %}
+    <a href="{{ url_for('exams.publish_exam', id=exam.id) }}" class="btn btn-success">Publish Exam</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

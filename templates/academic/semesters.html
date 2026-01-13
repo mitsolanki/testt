@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Semesters{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Semesters</h1>
+    <a href="{{ url_for('academic.add_semester') }}" class="btn btn-primary">Add Semester</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Semester Number</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for semester in semesters %}
+            <tr>
+                <td>{{ semester.semester_number }}</td>
+                <td>{{ semester.name }}</td>
+                <td>{{ semester.course.name }}</td>
+                <td>{{ semester.start_date or 'N/A' }}</td>
+                <td>{{ semester.end_date or 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

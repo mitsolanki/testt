@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">My Results</h1>
+</div>
+
+<div class="card">
+    {% if results %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Exam</th>
+                <th>Subject</th>
+                <th>Total Marks</th>
+                <th>Obtained</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.exam.name }}</td>
+                <td>{{ result.exam.subject.name }}</td>
+                <td>{{ result.total_marks }}</td>
+                <td>{{ result.obtained_marks }}</td>
+                <td>{{ "%.2f"|format(result.percentage) }}%</td>
+                <td>{{ result.grade }}</td>
+                <td>
+                    <span class="badge {% if result.is_passed %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if result.is_passed %}Pass{% else %}Fail{% endif %}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No results available yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Add Question{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Add Question - {{ exam.name }}</h1>
+    <a href="{{ url_for('questions.list_questions', exam_id=exam.id) }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="content-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Question Details</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="question-form">
+                <div class="form-group">
+                    <label class="form-label required" for="question_type">Question Type</label>
+                    <select class="form-select" id="question_type" name="question_type" required onchange="toggleOptions()">
+                        <option value="">Select Type</option>
+                        <option value="MCQ">Multiple Choice Question (MCQ)</option>
+                        <option value="TrueFalse">True/False</option>
+                        <option value="ShortAnswer">Short Answer</option>
+                        <option value="LongAnswer">Long Answer</option>
+                    </select>
+                    <div class="form-help">Choose the type of question you want to create</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label required" for="question_text">Question Text</label>
+                    <textarea class="form-control" id="question_text" name="question_text" rows="4" required placeholder="Enter your question here..."></textarea>
+                    <div class="form-help">Be clear and specific in your question</div>
+                </div>
+                
+                <div id="options-group" style="display: none;" class="content-section">
+                    <div class="card-header">
+                        <h4>Answer Options (for MCQ only)</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="option_a">Option A</label>
+                                    <input type="text" class="form-control" id="option_a" name="option_a" placeholder="First option">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="option_b">Option B</label>
+                                    <input type="text" class="form-control" id="option_b" name="option_b" placeholder="Second option">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="option_c">Option C</label>
+                                    <input type="text" class="form-control" id="option_c" name="option_c" placeholder="Third option">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="option_d">Option D</label>
+                                    <input type="text" class="form-control" id="option_d" name="option_d" placeholder="Fourth option">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label required" for="correct_answer">Correct Answer</label>
+                    <input type="text" class="form-control" id="correct_answer" name="correct_answer" required placeholder="Enter the correct answer">
+                    <div class="form-help">
+                        <strong>For MCQ:</strong> Enter A, B, C, or D<br>
+                        <strong>For True/False:</strong> Enter True or False<br>
+                        <strong>For others:</strong> Enter the expected answer
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label required" for="marks">Marks</label>
+                            <input type="number" class="form-control" id="marks" name="marks" value="1" min="1" max="100" required>
+                            <div class="form-help">Assign marks for this question (1-100)</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="add_another" id="add_another">
+                                <label class="form-check-label" for="add_another">
+                                    Add Another Question
+                                </label>
+                            </div>
+                            <div class="form-help">Check this to add multiple questions quickly</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Question
+                    </button>
+                    <a href="{{ url_for('questions.list_questions', exam_id=exam.id) }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleOptions() {
+    const questionType = document.getElementById('question_type').value;
+    const optionsGroup = document.getElementById('options-group');
+    const correctAnswer = document.getElementById('correct_answer');
+    
+    if (questionType === 'MCQ') {
+        optionsGroup.style.display = 'block';
+        correctAnswer.placeholder = 'Enter A, B, C, or D';
+        // Make options required for MCQ
+        document.getElementById('option_a').setAttribute('required', 'required');
+        document.getElementById('option_b').setAttribute('required', 'required');
+        document.getElementById('option_c').setAttribute('required', 'required');
+        document.getElementById('option_d').setAttribute('required', 'required');
+    } else if (questionType === 'TrueFalse') {
+        optionsGroup.style.display = 'none';
+        correctAnswer.placeholder = 'Enter True or False';
+        // Remove required from options
+        document.getElementById('option_a').removeAttribute('required');
+        document.getElementById('option_b').removeAttribute('required');
+        document.getElementById('option_c').removeAttribute('required');
+        document.getElementById('option_d').removeAttribute('required');
+    } else {
+        optionsGroup.style.display = 'none';
+        correctAnswer.placeholder = 'Enter the expected answer';
+        // Remove required from options
+        document.getElementById('option_a').removeAttribute('required');
+        document.getElementById('option_b').removeAttribute('required');
+        document.getElementById('option_c').removeAttribute('required');
+        document.getElementById('option_d').removeAttribute('required');
+    }
+}
+
+// Enhanced form validation
+document.getElementById('question-form').addEventListener('submit', function(e) {
+    const questionType = document.getElementById('question_type').value;
+    const correctAnswer = document.getElementById('correct_answer').value.trim();
+    
+    // Validate MCQ specific requirements
+    if (questionType === 'MCQ') {
+        const optionA = document.getElementById('option_a').value.trim();
+        const optionB = document.getElementById('option_b').value.trim();
+        const optionC = document.getElementById('option_c').value.trim();
+        const optionD = document.getElementById('option_d').value.trim();
+        
+        if (!optionA || !optionB || !optionC || !optionD) {
+            e.preventDefault();
+            app.showNotification('All four options are required for MCQ questions', 'error');
+            return;
+        }
+        
+        // Validate correct answer format
+        if (!['A', 'B', 'C', 'D'].includes(correctAnswer.toUpperCase())) {
+            e.preventDefault();
+            app.showNotification('For MCQ questions, correct answer must be A, B, C, or D', 'error');
+            return;
+        }
+    } else if (questionType === 'TrueFalse') {
+        // Validate True/False format
+        if (!['TRUE', 'FALSE'].includes(correctAnswer.toUpperCase())) {
+            e.preventDefault();
+            app.showNotification('For True/False questions, correct answer must be True or False', 'error');
+            return;
+        }
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if (window.app) {
+        window.app.setButtonLoading(submitBtn, true);
+    }
+});
+</script>
+{% endblock %}

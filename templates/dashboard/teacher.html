@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Faculty Dashboard</h1>
+        <p class="text-muted">Exam Management & Evaluation</p>
+    </div>
+    <div class="header-actions">
+        <span class="badge badge-info">Teacher</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ my_exams }}</div>
+        <div class="stat-label">Created Exams</div>
+    </div>
+    <!-- Placeholder for other stats -->
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Pending Evaluations</div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 1.5rem;">Actions</h2>
+<div class="stats-grid">
+    <a href="{{ url_for('exams.create_exam') }}" class="stat-card"
+        style="text-decoration: none; border-left: 5px solid var(--primary);">
+        <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Create Exam</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Set up question papers and schedule exams.</p>
+    </a>
+    <a href="{{ url_for('exams.list_exams') }}" class="stat-card"
+        style="text-decoration: none; border-left: 5px solid var(--success);">
+        <h3 style="color: var(--success); margin-bottom: 0.5rem;">View Exams</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Manage created exams and view status.</p>
+    </a>
+    <a href="#" class="stat-card" style="text-decoration: none; border-left: 5px solid var(--warning);">
+        <h3 style="color: var(--warning); margin-bottom: 0.5rem;">Evaluate Answers</h3>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Grade descriptive answers and submit results.</p>
+    </a>
+</div>
+{% endblock %}

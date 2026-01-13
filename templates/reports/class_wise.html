@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Class-wise Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Class-wise Reports</h1>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Class Name</th>
+                <th>Section</th>
+                <th>Semester</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for class in classes %}
+            <tr>
+                <td>{{ class.name }}</td>
+                <td>{{ class.section or 'N/A' }}</td>
+                <td>{{ class.semester.name }}</td>
+                <td>
+                    <a href="{{ url_for('reports.class_wise_report', class_id=class.id) }}" class="btn btn-sm btn-primary">View Report</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

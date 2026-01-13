@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Years{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Academic Years</h1>
+    <a href="{{ url_for('academic.add_year') }}" class="btn btn-primary">Add Academic Year</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Year Name</th>
+                <th>University</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Current</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for year in years %}
+            <tr>
+                <td>{{ year.year_name }}</td>
+                <td>{{ year.university.name }}</td>
+                <td>{{ year.start_date }}</td>
+                <td>{{ year.end_date }}</td>
+                <td>
+                    {% if year.is_current %}
+                    <span class="badge badge-success">Current</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

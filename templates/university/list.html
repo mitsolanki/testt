@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Universities{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Universities</h1>
+    <a href="{{ url_for('university.add_university') }}" class="btn btn-primary">Add University</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for university in universities %}
+            <tr>
+                <td>{{ university.name }}</td>
+                <td>{{ university.code }}</td>
+                <td>
+                    <span class="badge {% if university.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                        {% if university.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td>{{ university.created_at.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <a href="{{ url_for('university.edit_university', id=university.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                    <a href="{{ url_for('university.toggle_status', id=university.id) }}" class="btn btn-sm {% if university.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                        {% if university.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </a>
+                    <a href="{{ url_for('university.university_details', id=university.id) }}" class="btn btn-sm btn-primary">Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

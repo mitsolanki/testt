@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Online Examination System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1 class="auth-title">Login</h1>
+    <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" autocomplete="off">
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required autofocus autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+    </form>
+    <div class="auth-link">
+        <p>Don't have an account? <a href="{{ url_for('auth.signup') }}">Sign Up</a></p>
+    </div>
+    <div style="margin-top: 1rem; text-align: center; color: #64748b; font-size: 0.875rem;">
+        <p>Admin: admin@exam.com / admin123</p>
+        <p>Developer: dev@exam.com / dev123</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear form fields on page load/refresh
+    const emailField = document.getElementById('email');
+    const passwordField = document.getElementById('password');
+    const loginForm = document.getElementById('loginForm');
+    
+    if (emailField) {
+        emailField.value = '';
+    }
+    if (passwordField) {
+        passwordField.value = '';
+    }
+    
+    // Clear fields when form is reset (e.g., after logout redirect)
+    if (loginForm) {
+        loginForm.reset();
+        
+        // Also clear using setAttribute to ensure no cached values
+        setTimeout(function() {
+            if (emailField) emailField.value = '';
+            if (passwordField) passwordField.value = '';
+        }, 100);
+    }
+    
+    // Prevent browser autofill on page load
+    if (window.location.search.indexOf('logout') !== -1 || sessionStorage.getItem('just_logged_out')) {
+        if (emailField) emailField.value = '';
+        if (passwordField) passwordField.value = '';
+        sessionStorage.removeItem('just_logged_out');
+    }
+});
+</script>
+{% endblock %}

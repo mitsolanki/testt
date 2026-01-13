@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Online Examination System{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1 class="auth-title">Sign Up</h1>
+    <form method="POST" action="{{ url_for('auth.signup') }}">
+        <div class="form-group">
+            <label class="form-label" for="full_name">Full Name</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" required autofocus>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required minlength="6">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="role_id">Role</label>
+            <select class="form-select" id="role_id" name="role_id" required>
+                <option value="">Select Role</option>
+                {% for role in roles %}
+                <option value="{{ role.id }}">{{ role.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="university_code">University Code <span style="color: red;">*</span></label>
+            <input type="text" class="form-control" id="university_code" name="university_code" placeholder="Enter your university code (required)" required>
+            <small class="form-text text-muted">Your account will be pending admin approval after registration.</small>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Register</button>
+    </form>
+    <div class="auth-link">
+        <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </div>
+</div>
+{% endblock %}

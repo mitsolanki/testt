@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .greeting-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+    
+    .greeting-subtitle {
+        color: #6b7280;
+        font-size: 0.95rem;
+    }
+    
+    .quick-create-btn {
+        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: transform 0.2s;
+    }
+    
+    .quick-create-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+    }
+    
+    .stats-grid-modern {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card-modern {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.2s;
+    }
+    
+    .stat-card-modern:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+    
+    .stat-value-modern {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-label-modern {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .chart-container {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .chart-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .time-filter {
+        padding: 0.5rem 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: white;
+        color: #6b7280;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+    
+    .progress-ring {
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+    }
+    
+    .chart-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .question-item {
+        padding: 1rem;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .question-item:last-child {
+        border-bottom: none;
+    }
+    
+    .question-text {
+        flex: 1;
+        color: #1f2937;
+        font-size: 0.9rem;
+    }
+    
+    .question-meta {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .question-tag {
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .tag-primary {
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+    
+    .tag-success {
+        background: #d1fae5;
+        color: #059669;
+    }
+    
+    .summary-box {
+        text-align: center;
+        padding: 1.5rem;
+    }
+    
+    .summary-value {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .summary-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+    
+    .summary-breakdown {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+    
+    .breakdown-item {
+        text-align: center;
+    }
+    
+    .breakdown-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+    
+    .breakdown-label {
+        color: #6b7280;
+        font-size: 0.75rem;
+    }
+    
+    @media (max-width: 1024px) {
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <div class="greeting-text">Good morning {{ user_name }}, how's you feel today</div>
+        <div class="greeting-subtitle">Checkout recent overviews</div>
+    </div>
+    <button class="quick-create-btn" onclick="window.location.href='{{ url_for('exams.create_exam') }}'">
+        <i class="fas fa-plus"></i> Quick Create
+    </button>
+</div>
+
+<!-- Statistics Grid -->
+<div class="stats-grid-modern">
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-value-modern">{{ total_courses + total_universities }}</div>
+        <div class="stat-label-modern">Total Projects & Courses</div>
+    </div>
+    
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+            <i class="fas fa-question-circle"></i>
+        </div>
+        <div class="stat-value-modern">{{ total_questions }}</div>
+        <div class="stat-label-modern">Total Number of Questions</div>
+    </div>
+    
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-value-modern">{{ ongoing_exams }}</div>
+        <div class="stat-label-modern">Ongoing / Active Exam</div>
+    </div>
+    
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value-modern">{{ completed_exams }}</div>
+        <div class="stat-label-modern">Completed Exams</div>
+    </div>
+    
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-value-modern">{{ cancelled_exams }}</div>
+        <div class="stat-label-modern">Cancelled Exam</div>
+    </div>
+    
+    <div class="stat-card-modern">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); color: white;">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-value-modern">{{ total_pass_fail }}</div>
+        <div class="stat-label-modern">Total Pass / Fail</div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="chart-grid">
+    <!-- Exam Result Chart -->
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Exam Result</div>
+            <select class="time-filter">
+                <option>Last 3 months</option>
+                <option>Last 6 months</option>
+                <option>Last year</option>
+            </select>
+        </div>
+        <div class="summary-box">
+            <div class="summary-value" style="color: #4f46e5;">{{ pass_completion }}%</div>
+            <div class="summary-label">Pass Completion</div>
+            <div class="summary-breakdown">
+                <div class="breakdown-item">
+                    <div class="breakdown-value" style="color: #4f46e5;">{{ merit_count }}</div>
+                    <div class="breakdown-label">Merit</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-value" style="color: #ef4444;">{{ failed_count }}</div>
+                    <div class="breakdown-label">Failed</div>
+                </div>
+            </div>
+        </div>
+        <canvas id="examResultChart" class="progress-ring"></canvas>
+    </div>
+    
+    <!-- University/Project Management Chart -->
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">University Management: Key Statistics</div>
+            <select class="time-filter">
+                <option>Last 3 months</option>
+                <option>Last 6 months</option>
+                <option>Last year</option>
+            </select>
+        </div>
+        <canvas id="universityChart" style="max-height: 300px;"></canvas>
+    </div>
+</div>
+
+<!-- Bottom Charts Grid -->
+<div class="chart-grid">
+    <!-- Frequently Misanswered Questions -->
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">10 Frequently Misanswered Questions</div>
+            <select class="time-filter">
+                <option>Last 3 months</option>
+                <option>Last 6 months</option>
+                <option>Last year</option>
+            </select>
+        </div>
+        <div style="max-height: 400px; overflow-y: auto;">
+            {% if misanswered_questions %}
+                {% for item in misanswered_questions[:10] %}
+                <div class="question-item">
+                    <div class="question-text">{{ item.question_text[:60] }}{% if item.question_text|length > 60 %}...{% endif %}</div>
+                    <div class="question-meta">
+                        <span class="question-tag tag-primary">{{ item.total_attempts }} Attempts</span>
+                        <span class="question-tag tag-success">{{ item.wrong_attempts }} Wrong</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="padding: 2rem; text-align: center; color: #6b7280;">
+                    No misanswered questions found
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Course Wise Candidates -->
+    <div class="chart-container">
+        <div class="chart-header">
+            <div class="chart-title">Course wise candidates</div>
+            <select class="time-filter">
+                <option>Last 3 months</option>
+                <option>Last 6 months</option>
+                <option>Last year</option>
+            </select>
+        </div>
+        <div class="summary-box">
+            <div class="summary-value" style="color: #10b981;">70%</div>
+            <div class="summary-label">Increased Candidates</div>
+            <div class="summary-breakdown">
+                <div class="breakdown-item">
+                    <div class="breakdown-value" style="color: #1f2937;">{{ total_candidates }}</div>
+                    <div class="breakdown-label">Total Candidates</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="breakdown-value" style="color: #1f2937;">{{ recent_join }}</div>
+                    <div class="breakdown-label">Recent Join</div>
+                </div>
+            </div>
+        </div>
+        <canvas id="courseChart" style="max-height: 250px;"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Exam Result Circular Chart
+    const examResultCtx = document.getElementById('examResultChart');
+    if (examResultCtx) {
+        new Chart(examResultCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Merit', 'Passed', 'Failed'],
+                datasets: [{
+                    data: [{{ merit_percentage }}, {{ passed_percentage }}, {{ failed_percentage }}],
+                    backgroundColor: [
+                        '#4F46E5',
+                        '#10B981',
+                        '#EF4444'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // University Bar Chart
+    const universityCtx = document.getElementById('universityChart');
+    if (universityCtx) {
+        const universityData = {{ top_universities|tojson }};
+        new Chart(universityCtx, {
+            type: 'bar',
+            data: {
+                labels: universityData.map(u => u.name),
+                datasets: [{
+                    label: 'Exams',
+                    data: universityData.map(u => u.exams),
+                    backgroundColor: [
+                        '#4F46E5',
+                        '#7C3AED',
+                        '#F59E0B',
+                        '#10B981'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Course Candidates Chart
+    const courseCtx = document.getElementById('courseChart');
+    if (courseCtx) {
+        const courseData = {{ top_courses|tojson }};
+        new Chart(courseCtx, {
+            type: 'bar',
+            data: {
+                labels: courseData.map(c => c.name || c.code),
+                datasets: [{
+                    label: 'Candidates',
+                    data: courseData.map(c => c.students),
+                    backgroundColor: [
+                        '#4F46E5',
+                        '#7C3AED',
+                        '#F59E0B',
+                        '#10B981'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

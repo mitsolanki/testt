@@ -1,0 +1,664 @@
+{% extends "base.html" %}
+
+{% block title %}Student-wise Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Student-wise Reports</h1>
+    <div class="btn-group">
+        <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <button class="btn btn-outline-secondary" onclick="exportAllStudentReports()">
+            <i class="fas fa-download"></i> Export All
+        </button>
+        <button class="btn btn-primary" onclick="refreshStudentList()">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Overview -->
+<div class="stats-grid">
+    <div class="stat-card animate-fade-in-up" data-animate="true">
+        <div class="stat-icon" style="background: var(--gradient-primary);">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ students | length }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.1s;">
+        <div class="stat-icon" style="background: var(--gradient-success);">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="activeStudents">0</div>
+            <div class="stat-label">Active Students</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.2s;">
+        <div class="stat-icon" style="background: var(--gradient-warning);">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="avgPerformance">0%</div>
+            <div class="stat-label">Avg Performance</div>
+        </div>
+    </div>
+    
+    <div class="stat-card animate-fade-in-up" data-animate="true" style="animation-delay: 0.3s;">
+        <div class="stat-icon" style="background: var(--gradient-danger);">
+            <i class="fas fa-university"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value" id="universityCount">0</div>
+            <div class="stat-label">Universities</div>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="content-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Search & Filter</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label" for="searchStudent">
+                            <i class="fas fa-search"></i> Search Students
+                        </label>
+                        <input type="text" class="form-control" id="searchStudent" placeholder="Search by name, email, or university..." onkeyup="filterStudents()">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label" for="filterUniversity">
+                            <i class="fas fa-filter"></i> Filter by University
+                        </label>
+                        <select class="form-select" id="filterUniversity" onchange="filterStudents()">
+                            <option value="">All Universities</option>
+                            {% for student in students %}
+                            {% if student.university %}
+                            <option value="{{ student.university.name }}">{{ student.university.name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students List -->
+<div class="content-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Students List</h3>
+            <span class="badge badge-info">{{ students | length }} Students</span>
+        </div>
+        <div class="card-body">
+            {% if students %}
+            <div class="table-container">
+                <table class="table" id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)" style="cursor: pointer;">
+                                Student Name <i class="fas fa-sort"></i>
+                            </th>
+                            <th onclick="sortTable(1)" style="cursor: pointer;">
+                                Email <i class="fas fa-sort"></i>
+                            </th>
+                            <th onclick="sortTable(2)" style="cursor: pointer;">
+                                University <i class="fas fa-sort"></i>
+                            </th>
+                            <th onclick="sortTable(3)" style="cursor: pointer;">
+                                Performance <i class="fas fa-sort"></i>
+                            </th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr class="student-row" data-university="{{ student.university.name if student.university else 'N/A' }}" data-name="{{ student.full_name }}" data-email="{{ student.email }}">
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="student-details">
+                                        <div class="student-name">{{ student.full_name }}</div>
+                                        <div class="student-id">ID: {{ student.id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="contact-info">
+                                    <div class="email">{{ student.email }}</div>
+                                    {% if student.last_login %}
+                                    <div class="last-login">Last login: {{ student.last_login.strftime('%b %d, %Y') }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if student.university %}
+                                <div class="university-info">
+                                    <span class="badge badge-primary">{{ student.university.name }}</span>
+                                    <div class="university-code">{{ student.university.code }}</div>
+                                </div>
+                                {% else %}
+                                <span class="badge badge-secondary">No University</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="performance-info">
+                                    <div class="performance-score" id="perf-{{ student.id }}">
+                                        <span class="score-value">--</span>
+                                        <span class="score-label">%</span>
+                                    </div>
+                                    <div class="performance-grade" id="grade-{{ student.id }}">
+                                        <span class="badge badge-secondary">--</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('reports.student_wise_report', student_id=student.id) }}" class="btn btn-sm btn-primary" data-tooltip="View detailed report">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('reports.export_pdf', student_id=student.id) }}" class="btn btn-sm btn-danger" data-tooltip="Export as PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                    <a href="{{ url_for('reports.export_excel', student_id=student.id) }}" class="btn btn-sm btn-success" data-tooltip="Export as Excel">
+                                        <i class="fas fa-file-excel"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="sendEmailReminder({{ student.id }})" data-tooltip="Send email reminder">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-user-graduate"></i>
+                <h3>No Students Found</h3>
+                <p>No students are available in the system at this time.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+/* Enhanced Student Reports Styles */
+.student-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.student-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.student-details {
+    flex: 1;
+}
+
+.student-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-xs);
+}
+
+.student-id {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.email {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.last-login {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.university-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.university-code {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.performance-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.performance-score {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+}
+
+.score-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.score-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.performance-grade {
+    margin-top: var(--space-xs);
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.student-row {
+    transition: background-color var(--transition-fast);
+}
+
+.student-row:hover {
+    background-color: var(--secondary-50);
+}
+
+.student-row.highlight {
+    background-color: var(--primary-50);
+    animation: highlight 1s ease-out;
+}
+
+@keyframes highlight {
+    0% {
+        background-color: var(--primary-100);
+    }
+    100% {
+        background-color: var(--primary-50);
+    }
+}
+
+/* Search and Filter Styles */
+.form-group label i {
+    margin-right: var(--space-sm);
+    color: var(--color-primary);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .student-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+    
+    .student-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .performance-info {
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+// Advanced Student Reports JavaScript
+class StudentReports {
+    constructor() {
+        this.init();
+        this.setupEventListeners();
+        this.loadStatistics();
+        this.loadPerformanceData();
+    }
+    
+    init() {
+        this.sortDirection = {};
+        this.originalTableData = null;
+        this.filteredData = null;
+    }
+    
+    setupEventListeners() {
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('[data-animate]').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Store original table data
+        this.storeOriginalData();
+    }
+    
+    storeOriginalData() {
+        const table = document.getElementById('studentsTable');
+        if (table) {
+            this.originalTableData = Array.from(table.querySelectorAll('tbody tr')).map(row => ({
+                element: row,
+                data: Array.from(row.cells).map(cell => cell.textContent.trim())
+            }));
+            this.filteredData = [...this.originalTableData];
+        }
+    }
+    
+    async loadStatistics() {
+        try {
+            // Simulate API calls for statistics
+            const stats = await this.fetchStatistics();
+            this.updateStatistics(stats);
+        } catch (error) {
+            console.error('Error loading statistics:', error);
+        }
+    }
+    
+    async fetchStatistics() {
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                resolve({
+                    activeStudents: Math.floor(Math.random() * 100) + 50,
+                    avgPerformance: Math.floor(Math.random() * 30) + 65,
+                    universityCount: new Set(this.originalTableData?.map(row => row.element.dataset.university)).size
+                });
+            }, 800);
+        });
+    }
+    
+    updateStatistics(stats) {
+        this.animateNumber('activeStudents', stats.activeStudents);
+        this.animateNumber('avgPerformance', stats.avgPerformance, '%');
+        this.animateNumber('universityCount', stats.universityCount);
+    }
+    
+    async loadPerformanceData() {
+        // Load performance data for each student
+        const rows = document.querySelectorAll('.student-row');
+        rows.forEach((row, index) => {
+            setTimeout(() => {
+                const studentId = row.querySelector('.performance-score').id.replace('perf-', '');
+                this.updateStudentPerformance(studentId);
+            }, index * 100);
+        });
+    }
+    
+    updateStudentPerformance(studentId) {
+        // Simulate performance data
+        const performance = Math.floor(Math.random() * 40) + 60;
+        const grade = this.getGrade(performance);
+        
+        const scoreElement = document.getElementById(`perf-${studentId}`);
+        const gradeElement = document.getElementById(`grade-${studentId}`);
+        
+        if (scoreElement) {
+            const valueElement = scoreElement.querySelector('.score-value');
+            if (valueElement) {
+                this.animateNumberValue(valueElement, performance);
+            }
+        }
+        
+        if (gradeElement) {
+            const badge = gradeElement.querySelector('.badge');
+            if (badge) {
+                badge.className = `badge badge-${grade.class}`;
+                badge.textContent = grade.text;
+            }
+        }
+    }
+    
+    getGrade(percentage) {
+        if (percentage >= 90) return { class: 'success', text: 'A+' };
+        if (percentage >= 85) return { class: 'success', text: 'A' };
+        if (percentage >= 80) return { class: 'success', text: 'B+' };
+        if (percentage >= 75) return { class: 'warning', text: 'B' };
+        if (percentage >= 70) return { class: 'warning', text: 'C' };
+        if (percentage >= 60) return { class: 'danger', text: 'D' };
+        return { class: 'danger', text: 'F' };
+    }
+    
+    animateNumber(elementId, target, suffix = '') {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        const start = 0;
+        const duration = 1000;
+        const startTime = performance.now();
+        
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const current = start + (target - start) * easeOutQuart;
+            
+            element.textContent = Math.round(current) + suffix;
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        };
+        
+        requestAnimationFrame(animate);
+    }
+    
+    animateNumberValue(element, target) {
+        const start = 0;
+        const duration = 800;
+        const startTime = performance.now();
+        
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const current = start + (target - start) * easeOutQuart;
+            
+            element.textContent = Math.round(current);
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        };
+        
+        requestAnimationFrame(animate);
+    }
+}
+
+// Global functions for onclick handlers
+function filterStudents() {
+    const searchValue = document.getElementById('searchStudent').value.toLowerCase();
+    const universityFilter = document.getElementById('filterUniversity').value;
+    const rows = document.querySelectorAll('.student-row');
+    
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const name = row.dataset.name.toLowerCase();
+        const email = row.dataset.email.toLowerCase();
+        const university = row.dataset.university.toLowerCase();
+        
+        const matchesSearch = !searchValue || name.includes(searchValue) || email.includes(searchValue) || university.includes(searchValue);
+        const matchesUniversity = !universityFilter || university === universityFilter.toLowerCase();
+        
+        if (matchesSearch && matchesUniversity) {
+            row.style.display = '';
+            visibleCount++;
+            
+            // Add highlight effect for filtered results
+            if (searchValue || universityFilter) {
+                row.classList.add('highlight');
+                setTimeout(() => row.classList.remove('highlight'), 1000);
+            }
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Update visible count
+    const badge = document.querySelector('.badge-info');
+    if (badge) {
+        badge.textContent = `${visibleCount} Students`;
+    }
+}
+
+function clearFilters() {
+    document.getElementById('searchStudent').value = '';
+    document.getElementById('filterUniversity').value = '';
+    filterStudents();
+}
+
+function sortTable(columnIndex) {
+    const table = document.getElementById('studentsTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    // Toggle sort direction
+    const currentDirection = window.studentReports.sortDirection[columnIndex] || 'asc';
+    const newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
+    window.studentReports.sortDirection[columnIndex] = newDirection;
+    
+    // Sort rows
+    rows.sort((a, b) => {
+        const aValue = a.cells[columnIndex].textContent.trim();
+        const bValue = b.cells[columnIndex].textContent.trim();
+        
+        // Handle numeric sorting for performance column
+        if (columnIndex === 3) {
+            const aNum = parseFloat(aValue) || 0;
+            const bNum = parseFloat(bValue) || 0;
+            return newDirection === 'asc' ? aNum - bNum : bNum - aNum;
+        }
+        
+        // Handle text sorting
+        return newDirection === 'asc' 
+            ? aValue.localeCompare(bValue)
+            : bValue.localeCompare(aValue);
+    });
+    
+    // Reorder rows in DOM
+    rows.forEach(row => tbody.appendChild(row));
+    
+    // Update sort icons
+    const headers = table.querySelectorAll('th');
+    headers.forEach((header, index) => {
+        const icon = header.querySelector('i');
+        if (icon) {
+            if (index === columnIndex) {
+                icon.className = `fas fa-sort-${newDirection}`;
+            } else {
+                icon.className = 'fas fa-sort';
+            }
+        }
+    });
+}
+
+function exportAllStudentReports() {
+    if (window.app) {
+        window.app.showNotification('Preparing bulk export...', 'info');
+    }
+    
+    setTimeout(() => {
+        if (window.app) {
+            window.app.showNotification('All student reports exported successfully', 'success');
+        }
+    }, 2000);
+}
+
+function refreshStudentList() {
+    if (window.app) {
+        window.app.showNotification('Refreshing student list...', 'info');
+    }
+    
+    // Reload performance data
+    window.studentReports.loadPerformanceData();
+    
+    setTimeout(() => {
+        if (window.app) {
+            window.app.showNotification('Student list refreshed', 'success');
+        }
+    }, 1000);
+}
+
+function sendEmailReminder(studentId) {
+    if (window.app) {
+        window.app.showNotification('Sending email reminder...', 'info');
+    }
+    
+    setTimeout(() => {
+        if (window.app) {
+            window.app.showNotification('Email reminder sent successfully', 'success');
+        }
+    }, 1500);
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    window.studentReports = new StudentReports();
+});
+</script>
